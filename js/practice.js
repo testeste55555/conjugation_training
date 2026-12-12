@@ -151,7 +151,7 @@ export function initPractice({ DATA, FORM_META, conjugator }) {
 
     if (VERB_TYPES.has(q.type) && FORM_META[q.form].label.endsWith('形')) {
       const core = FORM_META[q.form].label.slice(0, -1);
-      el('targetText').innerHTML = '<span class="target-form-core">' + escapeHtml(core) + '</span>形に してください';
+      el('targetText').innerHTML = '<span class="target-form-core">' + escapeHtml(core) + '</span>形に <span style="display:inline-block">してください</span>';
     } else {
       el('targetText').textContent = FORM_META[q.form].prompt;
     }
@@ -199,16 +199,32 @@ export function initPractice({ DATA, FORM_META, conjugator }) {
     renderCard(); focusCard();
   }
 
+  // Prefer a single large line. At narrow widths keep the ending intact
+  // on a second line. The text used for marking and copying stays unchanged.
   function fitCard() {
     requestAnimationFrame(() => {
       if (state.page !== 'practice') return;
       const card = el('flashcard'), style = getComputedStyle(card);
       const width = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (width <= 0) return;
       for (const id of ['wordText','answerText']) {
-        const node = el(id); node.style.fontSize = '';
-        let size = parseFloat(getComputedStyle(node).fontSize);
-        while (node.scrollWidth > width && size > 24) {
-          size--; node.style.fontSize = size + 'px';
+        const node = el(id);
+        const text = node.textContent;
+        node.textContent = text;
+        node.style.fontSize = '';
+        node.classList.remove('wrapped-form');
+        if (!text) continue;
+        const initial = parseFloat(getComputedStyle(node).fontSize);
+        const floor = Math.min(initial, Math.max(32, Math.min(48, width / 9)));
+        if (node.scrollWidth <= width) continue;
+        const size = Math.floor(initial * width / node.scrollWidth);
+        node.style.fontSize = Math.max(floor, size) + 'px';
+        if (node.scrollWidth <= width) continue;
+
+        const ending = text.match(/(じゃなかったです|くなかったです|ませんでした|じゃないです|くないです|なかった|ました|ません|かったです|ます|です)$/u)?.[0];
+        node.classList.add('wrapped-form');
+        if (ending && ending.length < text.length) {
+          node.replaceChildren(text.slice(0, -ending.length), document.createElement('wbr'), ending);
         }
       }
     });
@@ -245,6 +261,7 @@ export function initPractice({ DATA, FORM_META, conjugator }) {
     markSettingsDirty();
   };
   window.addEventListener('resize', fitCard);
+  document.fonts?.ready.then(fitCard);
 
   renderTabs(); renderForms(); renderCard();
 

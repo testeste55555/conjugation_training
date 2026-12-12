@@ -62,6 +62,10 @@ display:inline-block;font-size:1.3em;line-height:1.05;background:#fff0c9;color:#
   .word{font-size:clamp(48px,9vw,84px);font-weight:800;line-height:1.15;letter-spacing:.03em;word-break:keep-all;max-width:100%;white-space:nowrap}
   .arrow{font-size:30px;color:#9aa4ae;margin:14px 0 8px}
   .answer{font-size:clamp(44px,8vw,74px);font-weight:800;color:var(--accent);line-height:1.15;min-height:1.2em;word-break:keep-all;max-width:100%;white-space:nowrap}
+  .flashcard .wrapped-form{
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+    line-break:strict;line-height:1.25;letter-spacing:normal;
+  }
   .flashcard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
   .hiddenAnswer{visibility:hidden}
   .hint{margin-top:12px;color:var(--muted);font-size:14px;min-height:22px}
